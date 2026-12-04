@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一起专注</title>
+<meta name="theme-color" content="#ffe4e1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一起专注">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cute, cheerful study buddy — soft, bouncy, never shouty.
+   IDEA: a sticker-book planner with a little pig friend who focuses with you.
+   PICTURE: the pig mascot perched on a round pastel dial; a game-style podium for friends.
+   COLOUR and TYPE: cream paper, macaron pink/mint/butter/lavender, soft coral accent; ZCOOL KuaiLe titles, Fredoka digits, Noto Sans SC text.
+   LAYOUT: app shell — top bar + bubbly tabs (bottom bar on phones); focus, groups, records, me. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f0,#221a26);--ink:light-dark(#4a3a3d,#f7ecf0);--mute:light-dark(#9a8589,#b8a6b4);
+--card:light-dark(#ffffff,#2e2433);--soft:light-dark(#fff0e8,#3a2e40);--line:light-dark(#f6e2d8,#463950);
+--coral:#ff6f96;--coral2:light-dark(#e64c7a,#ff9ab3);--pink:light-dark(#ffe1e3,#4a2f42);--mint:light-dark(#d9f5e6,#24403a);--butter:light-dark(#fff1c2,#45402a);--lav:light-dark(#ebe5ff,#352f4f);
+--shadow:light-dark(#f0d6cc,#140f17);
+--field:light-dark(linear-gradient(180deg,#ffe4e1 0%,#fff3dc 100%),linear-gradient(180deg,#3a2a45 0%,#271e30 100%))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.brand,.kpi,.ghero h3{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400}
+.num,.dur,.kpi,.big,.code,.rk,.blk{font-family:Fredoka,"Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #b9a3ff;outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(4vw,16px)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:66px}
+.brand{display:flex;align-items:center;gap:8px;font-size:24px;text-decoration:none;color:inherit}
+.nav{display:flex;gap:6px;margin-left:18px;background:var(--card);padding:5px;border-radius:999px;box-shadow:0 3px 0 var(--shadow)}
+.nav a{display:flex;align-items:center;gap:6px;padding:7px 16px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;min-height:40px}
+.nav a.on{background:var(--pink);color:var(--coral2)}
+.nav svg{width:19px;height:19px}
+.sp{flex:1}
+.av{--c:#ff9a8b;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c);color:#4a3a3d;font-weight:700;flex:none;border:3px solid var(--card);box-shadow:0 3px 0 var(--shadow);font-size:15px}
+.av.lg{width:88px;height:88px;font-size:36px;border-width:4px}
+.av.md{width:56px;height:56px;font-size:22px}
+.meBtn{border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
+@media(max-width:700px){.top{backdrop-filter:none;background:var(--bg)}#sync{display:none}
+ .nav{position:fixed;bottom:10px;left:10px;right:10px;margin:0;justify-content:space-around;padding:6px;z-index:30;box-shadow:0 6px 24px #0002,0 3px 0 var(--shadow)}
+ .nav a{flex-direction:column;gap:1px;font-size:12px;padding:5px 10px;border-radius:18px;flex:1}
+ body{padding-bottom:96px}}
+.page{display:none}.page.on{display:block}
+@media(prefers-reduced-motion:no-preference){.page.on{animation:pop .35s ease}@keyframes pop{from{opacity:0;transform:translateY(8px)}}}
+/* focus field */
+.field{background:var(--field);position:relative;overflow:hidden;border-radius:0 0 40px 40px}
+.field::before,.field::after{content:"";position:absolute;background:light-dark(#fff,#ffffff14);border-radius:999px;opacity:.85}
+.field::before{width:150px;height:44px;left:6%;top:38px;box-shadow:40px -18px 0 4px light-dark(#fff,#ffffff14)}
+.field::after{width:120px;height:38px;right:8%;bottom:60px;box-shadow:-30px -16px 0 2px light-dark(#fff,#ffffff14)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(56px,6vw,80px) clamp(30px,4vw,56px);position:relative;z-index:1}
+@media(max-width:860px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.dial{position:relative;width:min(400px,80vw);aspect-ratio:1;margin:clamp(30px,6vw,50px) auto 0}
+.dial>svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 0 var(--shadow))}
+.dial .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24% 22% 18%}
+.mascot{position:absolute;left:50%;top:-25%;width:36%;transform:translateX(-50%);z-index:2}
+.mascot svg{width:100%;display:block;overflow:visible}
+@media(prefers-reduced-motion:no-preference){.mascot svg{animation:bob 2.4s ease-in-out infinite}[data-st=focus] .mascot svg{animation-duration:1.2s}[data-st=paused] .mascot svg{animation:none}@keyframes bob{50%{transform:translateY(-6px)}}}
+.mascot [class^=e-]{display:none}
+.mascot .wl{transform-origin:16px 60px}.mascot .wr{transform-origin:104px 60px}
+@media(prefers-reduced-motion:no-preference){.mascot .wl{animation:fl 1.1s ease-in-out infinite}.mascot .wr{animation:fr 1.1s ease-in-out infinite}[data-st=focus] .mascot .wl,[data-st=focus] .mascot .wr{animation-duration:.45s}[data-st=paused] .mascot .wl,[data-st=paused] .mascot .wr{animation:none}@keyframes fl{50%{transform:rotate(-14deg)}}@keyframes fr{50%{transform:rotate(14deg)}}}
+[data-st=idle] .e-idle,[data-st=focus] .e-focus,[data-st=paused] .e-paused,[data-st=done] .e-done{display:inline}
+.big{font-size:clamp(54px,13vw,80px);font-weight:500;line-height:1;color:var(--ink)}
+.dstate{font-size:14px;color:var(--mute);margin-top:4px}
+.dlabel{font-weight:700;font-size:15px;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--butter);padding:2px 12px;border-radius:999px}
+.dlabel:empty{display:none}
+.panel h1{font-size:clamp(32px,4vw,46px);line-height:1.15;margin:0 0 4px;text-wrap:balance}
+.panel p.lead{margin:0 0 18px;color:var(--mute)}
+.lab{display:block;font-size:14px;color:var(--mute);margin:14px 0 6px;font-weight:500}
+.in{width:100%;font:16px "Noto Sans SC",sans-serif;padding:12px 18px;min-height:50px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.in:focus{border-color:#b9a3ff;outline:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
+.chip.on{border-color:var(--coral);background:var(--pink);color:var(--coral2)}
+.chip input{width:3em;border:0;background:none;color:inherit;font:inherit;text-align:right;padding:0}
+.seg{display:inline-flex;background:var(--card);border-radius:999px;padding:4px;box-shadow:0 3px 0 var(--shadow)}
+.seg button{border:0;background:none;padding:8px 18px;min-height:40px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--mute)}
+.seg button.on{background:var(--lav);color:light-dark(#6a52c9,#cfc3ff)}
+.ctl{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{border:0;border-radius:999px;padding:12px 30px;min-height:52px;font-weight:700;font-size:17px;cursor:pointer;background:var(--coral);color:#fff;box-shadow:0 5px 0 #e0557c;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #e0557c}
+.btn.cream{background:var(--coral);color:#fff}
+.btn.glass,.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 5px 0 var(--shadow)}
+.btn.glass:active,.btn.ghost:active{box-shadow:0 1px 0 var(--shadow)}
+.btn.sm{padding:8px 18px;min-height:44px;font-size:15px;box-shadow:0 4px 0 #e0557c}
+.btn.ghost.sm,.btn.glass.sm{box-shadow:0 4px 0 var(--shadow)}
+.btn:disabled{opacity:.5;cursor:default}
+/* sections */
+.sec{padding-block:clamp(24px,3vw,40px)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:28px;padding:clamp(18px,2.4vw,26px);box-shadow:0 5px 0 var(--shadow)}
+.grid3>.card:nth-child(1){background:var(--pink)}.grid3>.card:nth-child(2){background:var(--mint)}.grid3>.card:nth-child(3){background:var(--butter)}
+.card h3{margin:0 0 10px;font-size:20px}
+.kpi{font-size:36px;line-height:1.1;font-weight:500}.kpi small{font:400 15px "Noto Sans SC";color:var(--mute);margin-left:6px}
+.mute{color:var(--mute);font-size:14px}
+.prog{height:16px;border-radius:99px;background:light-dark(#ffffffb0,#ffffff18);margin:12px 0 6px;overflow:hidden;padding:3px}
+.prog i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--coral) 0 8px,#ffa3bb 8px 16px);border-radius:99px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:2px dashed light-dark(#0000000f,#ffffff12)}
+.list li:last-child{border:0}
+.list .t{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .w{font-size:13px;color:var(--mute)}
+.dur{font-size:16px;font-weight:500;white-space:nowrap}
+.hb{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .m{height:12px;background:light-dark(#ffffffb0,#ffffff18);border-radius:9px}.hb .m i{display:block;height:100%;border-radius:9px;background:#5fc28d}
+.empty{color:var(--mute);text-align:center;padding:22px 8px;font-size:15px}
+.ph{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ph h2{font-size:clamp(32px,3.6vw,44px);line-height:1.1;margin:0}
+/* groups */
+.gbar{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px}.gbar .chip{flex:none}
+.ghero{background:linear-gradient(160deg,var(--lav),var(--mint));border-radius:32px;padding:clamp(20px,3vw,32px);margin-top:14px;position:relative;overflow:hidden;box-shadow:0 5px 0 var(--shadow)}
+.ghero h3{font-size:clamp(28px,3.4vw,38px);margin:0;line-height:1.1}
+.ghero .row{display:flex;gap:12px 16px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.code{font-size:22px;font-weight:600;letter-spacing:.14em;background:var(--card);padding:3px 14px;border-radius:12px;border:2px dashed #b9a3ff}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin:30px auto 0;max-width:540px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative}
+.pod .n{font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .crown{width:44px;margin-bottom:-14px;position:relative;z-index:1}
+.pod .blk{width:100%;border-radius:20px 20px 8px 8px;display:flex;flex-direction:column;align-items:center;padding-top:10px;font-size:30px;font-weight:600;box-shadow:inset 0 -6px 0 #0000000f}
+.pod .blk small{font-size:14px;font-weight:500;opacity:.85}
+.pod.p1 .blk{height:136px;background:#ffd76e;color:#7a5200}.pod.p2 .blk{height:100px;background:#dfe5f3;color:#4c5670}.pod.p3 .blk{height:76px;background:#ffc9a3;color:#7a4320}
+.rows{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rows li{display:grid;grid-template-columns:2em auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-radius:22px;background:var(--card);box-shadow:0 4px 0 var(--shadow)}
+.rows li.me{background:var(--pink)}
+.rk{font-size:20px;font-weight:600;color:var(--mute);text-align:center}
+.nm{display:flex;flex-direction:column;gap:6px}
+.nm b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:12px;font-weight:500;padding:1px 9px;border-radius:99px;margin-left:6px;white-space:nowrap}
+.tag.live{background:var(--butter);color:light-dark(#8a6100,#ffd76e)}
+.tag.ok{background:var(--mint);color:light-dark(#23804f,#8fe0b0)}
+.meter{height:10px;border-radius:9px;background:var(--soft)}.meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#ffc2d1,var(--coral))}
+.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:4px;vertical-align:1px}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:pl 1.4s infinite}@keyframes pl{50%{opacity:.25}}#arc{transition:stroke-dashoffset .5s linear}}
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+/* records */
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;max-width:400px}
+.heat i{aspect-ratio:1;border-radius:7px;background:var(--soft)}
+.heat .l1{background:#ffd6e0}.heat .l2{background:#ffadc2}.heat .l3{background:#ff85a6}.heat .l4{background:#f0587f}
+.heat .fut{background:none}
+.day{margin-top:18px}.day h4{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:500;display:flex;justify-content:space-between}
+.act{display:flex;gap:4px}
+.ib{border:0;background:none;color:var(--mute);cursor:pointer;min-width:44px;min-height:40px;border-radius:12px;font-size:13px}
+.ib:hover{background:var(--soft);color:var(--ink)}
+/* me */
+.prof{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:42px;height:42px;border-radius:50%;border:3px solid var(--card);background:var(--c);cursor:pointer;box-shadow:0 3px 0 var(--shadow)}
+.sw button.on{outline:3px solid var(--ink);outline-offset:1px}
+.av svg{width:112%;height:112%;display:block;margin:-6%}.av{overflow:hidden}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.pick{border:2px solid transparent;background:var(--soft);border-radius:18px;padding:8px 2px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute)}
+.pick .av{box-shadow:none;border-width:2px;width:44px;height:44px;font-size:18px}
+.pick.on{border-color:var(--coral);background:var(--pink);color:var(--coral2)}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:50;background:var(--field);display:grid;place-items:center;padding:20px;overflow:auto}
+.ov[hidden]{display:none}
+.reg{position:relative;background:var(--card);color:var(--ink);border-radius:36px;padding:clamp(22px,4vw,36px);padding-top:70px;width:min(460px,100%);box-shadow:0 8px 0 var(--shadow),0 30px 60px #0000001a;margin-top:60px}
+.reg .mascot{top:-64px;width:120px}
+.reg h2{font-size:32px;line-height:1.15;margin:12px 0 6px}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:24px;height:8px;border-radius:8px;background:var(--soft)}.dots i.on{background:var(--coral)}
+.step{display:none}.step.on{display:block}
+.regbtns{display:flex;gap:10px;margin-top:24px}.regbtns .btn{flex:1}
+.okmsg{color:light-dark(#23804f,#8fe0b0)!important}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:18px;font-size:14px;z-index:60;max-width:min(92vw,520px);box-shadow:0 10px 30px #0003}
+.toast:empty{display:none}
+.note{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#focus"><svg width="38" height="34" viewBox="-3 0 38 32" aria-hidden="true"><path d="M4 18C0 18-3 15-2 11c2 1 3 1 4 0-1-2 0-4 1-5 1 3 3 4 5 5z" fill="#fff" stroke="#f3cdd9"/><path d="M28 18c4 0 7-3 6-7-2 1-3 1-4 0 1-2 0-4-1-5-1 3-3 4-5 5z" fill="#fff" stroke="#f3cdd9"/><path d="M7 11C5 8 5 5 6 3c3 1 5 3 7 5zM25 11c2-3 2-6 1-8-3 1-5 3-7 5z" fill="#ff8fab"/><ellipse cx="16" cy="18" rx="13" ry="11.5" fill="#ffb9c9"/><circle cx="11" cy="15.5" r="1.5" fill="#4a3a3d"/><circle cx="21" cy="15.5" r="1.5" fill="#4a3a3d"/><ellipse cx="16" cy="21" rx="5" ry="3.5" fill="#ff9fb6" stroke="#f27a98"/><ellipse cx="14.3" cy="21" rx=".9" ry="1.3" fill="#b8506e"/><ellipse cx="17.7" cy="21" rx=".9" ry="1.3" fill="#b8506e"/><circle cx="7.5" cy="20" r="2" fill="#ff8fab" opacity=".55"/><circle cx="24.5" cy="20" r="2" fill="#ff8fab" opacity=".55"/></svg>一起专注</a>
+  <nav class="nav" id="nav">
+    <a href="#focus" data-r="focus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>专注</a>
+    <a href="#groups" data-r="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17.5 14.5c2.2.3 3.6 2 4 4.5"/></svg>小组</a>
+    <a href="#records" data-r="records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>记录</a>
+    <a href="#me" data-r="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.4 4.2-6.5 8-6.5s7 2.1 8 6.5"/></svg>我的</a>
+  </nav>
+  <span class="sp"></span>
+  <span class="note" id="sync">连接中…</span>
+  <button class="meBtn" id="meBtn" aria-label="我的"><span class="av" id="topAv">?</span></button>
+</div></header>
+
+<!-- FOCUS -->
+<section class="page" id="p-focus">
+  <div class="field"><div class="wrap fgrid">
+    <div class="dial" id="dial" data-st="idle">
+      <div class="mascot" id="mascotA"></div>
+      <svg viewBox="0 0 240 240" aria-hidden="true">
+        <circle cx="120" cy="120" r="114" fill="var(--card)"/>
+        <g id="ticks"></g>
+        <circle cx="120" cy="120" r="86" fill="none" stroke="var(--pink)" stroke-width="16"/>
+        <circle id="arc" cx="120" cy="120" r="86" fill="none" stroke="#ff8fab" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="0" transform="rotate(-90 120 120)"/>
+        <circle id="knob" cx="120" cy="34" r="11" fill="#fff" stroke="#ff8fab" stroke-width="5"/>
+      </svg>
+      <div class="face"><div class="big" id="clock">25:00</div><div class="dlabel" id="dLabel"></div><div class="dstate" id="dState">准备好了就开始</div></div>
+    </div>
+    <div class="panel">
+      <h1 id="hello">你好，今天想专注什么？</h1>
+      <p class="lead" id="helloSub">给这一轮起个名字，结束后会记进你的记录。</p>
+      <div class="seg" id="modeSeg"><button data-m="cd" class="on">番茄倒计时</button><button data-m="sw">正计时</button></div>
+      <label class="lab" for="lab">这一轮在做什么</label>
+      <input class="in" id="lab" maxlength="30" placeholder="比如：高数第三章、背单词、写论文" autocomplete="off">
+      <div class="chips" id="recent"></div>
+      <div id="presetBox"><span class="lab">时长</span>
+        <div class="chips" id="presets">
+          <button class="chip" data-v="15">15 分</button><button class="chip on" data-v="25">25 分</button>
+          <button class="chip" data-v="45">45 分</button><button class="chip" data-v="60">60 分</button><button class="chip" data-v="90">90 分</button>
+          <label class="chip">自定 <input id="custom" type="number" min="1" max="240" inputmode="numeric" aria-label="自定义分钟"> 分</label>
+        </div></div>
+      <div class="ctl"><button class="btn cream" id="go">开始专注</button><button class="btn glass" id="stop" hidden>完成并记录</button><button class="btn glass" id="drop" hidden>放弃</button></div>
+    </div>
+  </div></div>
+  <div class="wrap sec"><div class="grid3">
+    <div class="card"><h3>今日目标</h3><div class="kpi" id="todayK">0 分</div><div class="prog"><i id="goalBar" style="width:0"></i></div><div class="mute" id="goalTxt"></div></div>
+    <div class="card"><h3>今天做了什么</h3><div id="todayBy"></div></div>
+    <div class="card"><h3>今天的每一轮</h3><ul class="list" id="todayList"></ul></div>
+  </div></div>
+</section>
+
+<!-- GROUPS -->
+<section class="page" id="p-groups"><div class="wrap sec">
+  <div class="ph"><h2>小组排行</h2><span class="sp"></span><button class="btn sm" id="openNew">新建 / 加入</button></div>
+  <div class="gbar" id="gbar"></div>
+  <div id="gBody"></div>
+  <div class="card" id="gForm" style="margin-top:18px" hidden>
+    <div class="grid2">
+      <form id="fNew"><h3>新建小组</h3><div class="join"><input class="in" id="gName" maxlength="24" placeholder="比如：期末冲刺队" required><button class="btn sm">新建</button></div><p class="note">建好后会生成 6 位邀请码，发给朋友就行。</p></form>
+      <form id="fJoin"><h3>用邀请码加入</h3><div class="join"><input class="in" id="gJoin" maxlength="8" placeholder="6 位邀请码" autocapitalize="characters" required><button class="btn sm">加入</button></div><p class="note">一个人可以同时加入多个小组。</p></form>
+    </div>
+  </div>
+</div></section>
+
+<!-- RECORDS -->
+<section class="page" id="p-records"><div class="wrap sec">
+  <div class="ph"><h2>我的记录</h2></div>
+  <div class="grid3">
+    <div class="card"><h3>本周</h3><div class="kpi" id="rWeek">0</div><div class="mute" id="rWeekSub"></div></div>
+    <div class="card"><h3>连续专注</h3><div class="kpi" id="rStreak">0<small>天</small></div><div class="mute" id="rBest"></div></div>
+    <div class="card"><h3>累计</h3><div class="kpi" id="rTotal">0</div><div class="mute" id="rCount"></div></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card"><h3>最近 12 周</h3><div class="heat" id="heat"></div><p class="note" style="margin-bottom:0">颜色越深，那天专注越久。</p></div>
+    <div class="card"><h3>本周时间花在哪</h3><div id="weekBy"></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>全部专注</h3><div id="hist"></div></div>
+</div></section>
+
+<!-- ME -->
+<section class="page" id="p-me"><div class="wrap sec">
+  <div class="card"><div class="prof"><span class="av lg" id="meAv">?</span><div><h2 style="margin:0;font-size:28px;font-weight:900" id="meName">—</h2><div class="mute" id="meSince"></div></div></div></div>
+  <div class="grid2" style="margin-top:18px">
+    <form class="card" id="fProf"><h3>编辑资料</h3>
+      <label class="lab" for="pNick">昵称</label><input class="in" id="pNick" maxlength="16" required>
+      <span class="lab">头像</span><div class="picks" id="pAva"></div>
+      <span class="lab">背景颜色</span><div class="sw" id="pSw"></div>
+      <span class="lab">每日目标</span><div class="chips" id="pGoal"></div>
+      <div style="margin-top:20px"><button class="btn">保存</button></div>
+    </form>
+    <div class="card"><h3>我的小组</h3><ul class="list" id="myGroups"></ul>
+      <h3 style="margin-top:22px">在别的设备上用</h3>
+      <p class="mute" style="margin-top:0">手机、平板、电脑打开同一个网址，用同一个账号登录，计时和记录会实时同步。</p>
+      <p class="mute">放到手机桌面：iPhone 用 Safari 打开 → 点「分享」→「添加到主屏幕」；安卓用 Chrome 打开 → 右上角菜单 →「添加到主屏幕」。</p>
+      <p class="mute" id="meEmail"></p>
+      <button class="btn ghost sm" id="logout">退出登录</button>
+    </div>
+  </div>
+</div></section>
+
+<!-- AUTH -->
+<div class="ov" id="auth" hidden><form class="reg" id="fAuth"><div class="mascot" id="mascotC" data-st="idle"></div>
+  <h2 style="text-align:center">一起专注</h2><p class="mute" style="text-align:center;margin-top:0">和朋友一起专注，每天比一比</p>
+  <div style="display:flex;justify-content:center;margin:14px 0 4px"><div class="seg" id="aTab"><button type="button" data-m="in" class="on">登录</button><button type="button" data-m="up">注册</button></div></div>
+  <label class="lab" for="aEmail">邮箱</label><input class="in" id="aEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+  <label class="lab" for="aPw">密码</label><input class="in" id="aPw" type="password" autocomplete="current-password" required minlength="6" placeholder="至少 6 位">
+  <p class="note" id="aErr" style="color:var(--coral2);min-height:1.2em;margin:10px 0 0"></p>
+  <div class="regbtns"><button class="btn" id="aGo">登录</button></div>
+</form></div>
+<!-- REGISTRATION -->
+<div class="ov" id="ov" hidden><form class="reg" id="fReg"><div class="mascot" id="mascotB" data-st="idle"></div>
+  <div class="dots"><i class="on"></i><i></i><i></i></div>
+  <div class="step on" data-s="0"><h2>欢迎来到一起专注</h2><p class="mute">先设置一下你的资料。朋友在排行榜上会看到你的昵称。</p>
+    <label class="lab" for="rNick">昵称</label><input class="in" id="rNick" maxlength="16" placeholder="2–16 个字"></div>
+  <div class="step" data-s="1"><h2>挑一个头像</h2><p class="mute">朋友在排行榜上会看到这个小可爱。</p>
+    <div style="display:flex;justify-content:center;margin:10px 0 14px"><span class="av lg" id="rAv">?</span></div><div class="picks" id="rAva"></div><span class="lab">背景颜色</span><div class="sw" id="rSw"></div></div>
+  <div class="step" data-s="2"><h2>每天想专注多久？</h2><p class="mute">达到目标后，排行榜上你的名字旁会显示「已达标」。随时可以改。</p>
+    <div class="chips" id="rGoal"></div>
+    <label class="lab" for="rCode">朋友给了邀请码？（可不填）</label><input class="in" id="rCode" maxlength="8" placeholder="6 位邀请码" autocapitalize="characters"></div>
+  <p class="note" id="regErr" style="color:var(--red2);min-height:1.2em;margin:10px 0 0"></p>
+  <div class="regbtns"><button type="button" class="btn ghost" id="rBack" hidden>上一步</button><button class="btn" id="rNext">下一步</button></div>
+</form></div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>dk(new Date());
+const hm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtClock=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+pad(m):pad(m))+':'+pad(x)};
+const fmtDur=s=>{const m=Math.floor((s||0)/60);if(m<60)return m+' 分';const h=Math.floor(m/60);return h+' 小时'+(m%60?' '+(m%60)+' 分':'')};
+const COLORS=['#ff9a8b','#ffb86b','#ffd86b','#8fd6a8','#7fd3d3','#8fb4ff','#b9a3ff','#ff9ccf'];
+const OLDC=['#d83c24','#ee7f25','#d9a514','#3f9a5a','#25898f','#3a68d1','#7c55cc','#c84784'];
+const GOALS=[60,120,180,240,360];
+const col=c=>COLORS.includes(c)?c:OLDC.includes(c)?COLORS[OLDC.indexOf(c)]:COLORS[0];
+const ini=n=>Array.from(String(n||'?').trim()||'?')[0];
+const K='#4a3a3d',EY=(y=21,a=15,b=25)=>`<circle cx="${a}" cy="${y}" r="1.9" fill="${K}"/><circle cx="${b}" cy="${y}" r="1.9" fill="${K}"/>`,
+MO=(y=25.5)=>`<path d="M18 ${y}q2 1.8 4 0" stroke="${K}" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
+BL=(y=25,a=11.5,b=28.5)=>`<circle cx="${a}" cy="${y}" r="2.2" fill="#ff8fab" opacity=".5"/><circle cx="${b}" cy="${y}" r="2.2" fill="#ff8fab" opacity=".5"/>`,
+WG='<path d="M9 23c-4 1-7-2-7-5 2 1 3 1 4 0-1-2 0-4 1-5 1 3 3 4 5 5z" fill="#fff" stroke="#f3cdd9" stroke-width=".9"/>';
+const AVA={
+pig:{n:'飞猪',s:`${WG}<g transform="matrix(-1 0 0 1 40 0)">${WG}</g><path d="M11 14l-1-7 7 4zM29 14l1-7-7 4z" fill="#ff8fab"/><ellipse cx="20" cy="21" rx="11" ry="10.5" fill="#ffb9c9"/>${EY(18.5,16,24)}<ellipse cx="20" cy="24.5" rx="4.5" ry="3.2" fill="#ff9fb6" stroke="#f27a98" stroke-width=".8"/><ellipse cx="18.6" cy="24.5" rx=".8" ry="1.2" fill="#b8506e"/><ellipse cx="21.4" cy="24.5" rx=".8" ry="1.2" fill="#b8506e"/>${BL(23,12,28)}`},
+turtle:{n:'乌龟',s:`<path d="M5 35a15 12 0 0 1 30 0z" fill="#5fae7d"/><path d="M12 35l2.5-6h11l2.5 6M14.5 29l5.5-4 5.5 4" stroke="#3f8a5c" stroke-width="1.3" fill="none"/><circle cx="20" cy="17" r="9.5" fill="#9be0b1"/>${EY(16,16.3,23.7)}${MO(19.5)}${BL(19,13,27)}`},
+fox:{n:'藏狐',s:`<path d="M8.5 15l2-8 6 5zM31.5 15l-2-8-6 5z" fill="#d98a45"/><rect x="7" y="10" width="26" height="24" rx="9" fill="#e9a862"/><path d="M7 24h26v1a9 9 0 0 1-9 9h-8a9 9 0 0 1-9-9z" fill="#f7e8d2"/><path d="M11.5 20h5.5M23 20h5.5" stroke="${K}" stroke-width="1.7" stroke-linecap="round"/><ellipse cx="20" cy="25" rx="1.9" ry="1.3" fill="${K}"/><path d="M18.5 28.3h3" stroke="${K}" stroke-width="1.2" stroke-linecap="round"/>`},
+lemon:{n:'柠檬',s:`<ellipse cx="20" cy="22" rx="14" ry="11" fill="#ffe066" stroke="#f2c230" stroke-width="1.3" transform="rotate(-12 20 22)"/><path d="M5.5 25.5l-2.5 1.5M34.5 18.5l2.5-1.5" stroke="#f2c230" stroke-width="2.5" stroke-linecap="round"/><path d="M22 11c2-4 6-5 9-4-1 3-4 5-9 4z" fill="#5fc28d"/>${EY(21)}${MO(25)}${BL(25)}`},
+cat:{n:'小猫',s:`<path d="M9 16l1-9 7 5zM31 16l-1-9-7 5z" fill="#f5a25d"/><ellipse cx="20" cy="22" rx="13" ry="11" fill="#f8b878"/><path d="M20 11.5v3.5M16 12.5l1 3M24 12.5l-1 3" stroke="#e0883e" stroke-width="1.4" stroke-linecap="round"/>${EY(21)}<path d="M19 24h2l-1 1.2z" fill="#ff8fab"/><path d="M17 26.3q1.5 1.5 3 0q1.5 1.5 3 0M5 23h6M5 26l6-1M35 23h-6M35 26l-6-1" stroke="${K}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`},
+bunny:{n:'兔子',s:`<ellipse cx="14.5" cy="10" rx="3.6" ry="8" fill="#fff" stroke="#f0d8de"/><ellipse cx="14.5" cy="10.5" rx="1.6" ry="5.8" fill="#ffc2d1"/><ellipse cx="25.5" cy="10" rx="3.6" ry="8" fill="#fff" stroke="#f0d8de"/><ellipse cx="25.5" cy="10.5" rx="1.6" ry="5.8" fill="#ffc2d1"/><ellipse cx="20" cy="25" rx="12" ry="10" fill="#fff" stroke="#f0d8de"/>${EY(24)}<ellipse cx="20" cy="27" rx="1.3" ry="1" fill="#ff8fab"/>${MO(28.5)}${BL(28)}`},
+bear:{n:'小熊',s:`<circle cx="10" cy="12" r="5" fill="#b98a62"/><circle cx="30" cy="12" r="5" fill="#b98a62"/><circle cx="10" cy="12" r="2.5" fill="#e3bf98"/><circle cx="30" cy="12" r="2.5" fill="#e3bf98"/><circle cx="20" cy="22" r="12" fill="#c99a70"/><ellipse cx="20" cy="26.5" rx="5.5" ry="4.2" fill="#f0d6b8"/>${EY(20)}<ellipse cx="20" cy="25" rx="1.9" ry="1.3" fill="${K}"/>${MO(27.5)}`},
+frog:{n:'青蛙',s:`<circle cx="12" cy="14" r="5.5" fill="#7fd08f"/><circle cx="28" cy="14" r="5.5" fill="#7fd08f"/><ellipse cx="20" cy="25" rx="15" ry="10" fill="#7fd08f"/><circle cx="12" cy="14" r="3.2" fill="#fff"/><circle cx="28" cy="14" r="3.2" fill="#fff"/><circle cx="12.5" cy="14.5" r="1.7" fill="${K}"/><circle cx="27.5" cy="14.5" r="1.7" fill="${K}"/><path d="M13 26q7 5 14 0" stroke="${K}" stroke-width="1.5" fill="none" stroke-linecap="round"/>${BL(25,9,31)}`},
+panda:{n:'熊猫',s:`<circle cx="10" cy="12" r="4.8" fill="#3d3438"/><circle cx="30" cy="12" r="4.8" fill="#3d3438"/><circle cx="20" cy="22" r="12.5" fill="#fff" stroke="#e8e0e4"/><ellipse cx="14.5" cy="21" rx="3.4" ry="4.2" fill="#3d3438" transform="rotate(25 14.5 21)"/><ellipse cx="25.5" cy="21" rx="3.4" ry="4.2" fill="#3d3438" transform="rotate(-25 25.5 21)"/><circle cx="15" cy="20.5" r="1.2" fill="#fff"/><circle cx="25" cy="20.5" r="1.2" fill="#fff"/><ellipse cx="20" cy="25.5" rx="1.8" ry="1.2" fill="${K}"/>${MO(27.5)}`},
+chick:{n:'小鸡',s:`<path d="M18 11q1-5 3-1q2-4 3 1" stroke="#f2c230" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="20" cy="22" r="12" fill="#ffe27a"/>${EY(20)}<path d="M17.8 23.5l2.2 2.8 2.2-2.8z" fill="#ff9f43"/>${BL(25)}`},
+shiba:{n:'柴犬',s:`<path d="M8 17l2-10 7 5zM32 17l-2-10-7 5z" fill="#e39a4f"/><path d="M10 15l1-5 4 3zM30 15l-1-5-4 3z" fill="#f7e2c6"/><ellipse cx="20" cy="22" rx="13" ry="11.5" fill="#efa95c"/><path d="M8 24c2 7 7 9.5 12 9.5s10-2.5 12-9.5c-3 2-6 2-8 0-2 2-6 2-8 0-2 2-5 2-8 0z" fill="#fff5e6"/><circle cx="15" cy="18.5" r="1.1" fill="#f7e2c6"/><circle cx="25" cy="18.5" r="1.1" fill="#f7e2c6"/>${EY(21)}<ellipse cx="20" cy="25" rx="1.9" ry="1.3" fill="${K}"/>${MO(27)}`},
+letter:{n:'首字母',s:''}};
+const AKEYS=Object.keys(AVA),avk=a=>AVA[a]?a:'letter';
+const avHtml=(n,c,cls='',a='',id='')=>{a=avk(a);return `<span class="av ${cls}"${id?` id="${id}"`:''} style="--c:${col(c)}">${a==='letter'?esc(ini(n)):`<svg viewBox="0 0 40 40" aria-hidden="true">${AVA[a].s}</svg>`}</span>`};
+const CIRC=540.35,CAP=6*3600,TAB=Math.random().toString(36).slice(2),UNNAMED='未命名专注';
+const weekDays=()=>{const d=new Date(),wd=(d.getDay()+6)%7,o=[];for(let i=0;i<7;i++)o.push(dk(new Date(d.getFullYear(),d.getMonth(),d.getDate()-wd+i)));return o};
+const sumDays=(days,keys)=>keys.reduce((a,k)=>a+(+(days?.[k])||0),0);
+let tt;const toast=t=>{$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3600)};
+
+let sb=null,uid=null,email='',pending=0;
+let me={reg:false,nick:'',ava:'pig',color:COLORS[0],goal:120,joined:0,run:null,days:{},log:[],groups:[]};
+let S={mode:'cd',mins:25,label:'',cur:null,range:'day'},all=[],groups={},names={},finishing=false;
+try{Object.assign(S,JSON.parse(localStorage.getItem('fc2')||'{}'))}catch(e){}
+const remember=()=>{try{localStorage.setItem('fc2',JSON.stringify({mode:S.mode,mins:S.mins,cur:S.cur,range:S.range}))}catch(e){}};
+
+/* ticks on the dial */
+$('ticks').innerHTML=Array.from({length:12},(_,i)=>{const a=i/12*2*Math.PI;return `<circle cx="${(120+105*Math.sin(a)).toFixed(2)}" cy="${(120-105*Math.cos(a)).toFixed(2)}" r="${i%3?2.6:4.2}" fill="${i%3?'#ffc2d1':'#ff9ab3'}"/>`}).join('');
+const MASCOT=`<svg viewBox="0 0 120 120" aria-hidden="true">
+<ellipse cx="60" cy="114" rx="32" ry="5" fill="#0000001a"/>
+<g class="wl"><g transform="translate(-18 -14) scale(1.35)"><path d="M20 70C6 72-4 62-2 50c5 4 10 5 14 3-5-5-5-13-1-19 3 7 8 11 15 13-4-6-4-12-1-17 5 6 8 13 9 21z" fill="#fff" stroke="#f3cdd9" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 58c4 1 8 0 11-2M14 46c3 3 7 4 11 4" stroke="#f3cdd9" stroke-width="2" fill="none" stroke-linecap="round"/></g></g><g class="wr"><g transform="matrix(-1 0 0 1 120 0)"><g transform="translate(-18 -14) scale(1.35)"><path d="M20 70C6 72-4 62-2 50c5 4 10 5 14 3-5-5-5-13-1-19 3 7 8 11 15 13-4-6-4-12-1-17 5 6 8 13 9 21z" fill="#fff" stroke="#f3cdd9" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 58c4 1 8 0 11-2M14 46c3 3 7 4 11 4" stroke="#f3cdd9" stroke-width="2" fill="none" stroke-linecap="round"/></g></g></g>
+<path d="M30 46C20 34 18 20 22 10c10 4 22 12 28 22z" fill="#ff9fb6"/><path d="M30 38c-5-7-6-15-4-21 6 3 12 8 16 14z" fill="#ff7fa0"/>
+<path d="M90 46c10-12 12-26 8-36-10 4-22 12-28 22z" fill="#ff9fb6"/><path d="M90 38c5-7 6-15 4-21-6 3-12 8-16 14z" fill="#ff7fa0"/>
+<ellipse cx="60" cy="68" rx="47" ry="43" fill="#ffb9c9"/>
+<ellipse cx="40" cy="44" rx="12" ry="7" fill="#fff" opacity=".5" transform="rotate(-25 40 44)"/>
+<circle cx="28" cy="80" r="8" fill="#ff8fab" opacity=".55"/><circle cx="92" cy="80" r="8" fill="#ff8fab" opacity=".55"/>
+<ellipse cx="60" cy="83" rx="17" ry="12" fill="#ff9fb6" stroke="#f27a98" stroke-width="2.5"/>
+<ellipse cx="54" cy="83" rx="2.8" ry="4.2" fill="#b8506e"/><ellipse cx="66" cy="83" rx="2.8" ry="4.2" fill="#b8506e"/>
+<g stroke="#4a3a3d" stroke-width="4.5" stroke-linecap="round" fill="none">
+<g class="e-idle"><path d="M34 64q7-8 14 0M72 64q7-8 14 0"/><path d="M55 100q5 4 10 0" stroke-width="3.5"/></g>
+<g class="e-focus"><path d="M34 52l12 4M86 52l-12 4"/><circle cx="41" cy="64" r="3" fill="#4a3a3d"/><circle cx="79" cy="64" r="3" fill="#4a3a3d"/><path d="M56 101h8" stroke-width="3.5"/><path d="M14 42q46-16 92 0" stroke="#8fb4ff" stroke-width="7"/></g>
+<g class="e-paused"><path d="M34 65h12M74 65h12"/><path d="M56 100q4 2 8 0" stroke-width="3.5"/><path d="M96 28h10l-10 12h10" stroke-width="3.5"/><path d="M108 12h7l-7 8h7" stroke-width="3"/></g>
+<g class="e-done"><path d="M34 66q7-10 14 0M72 66q7-10 14 0"/><path d="M52 97q8 0 16 0q-2 9-8 9q-6 0-8-9z" fill="#4a3a3d" stroke-width="3"/><path d="M12 30l4 6M108 30l-4 6M6 52h7M114 52h-7" stroke="#ffd86b" stroke-width="4"/></g>
+</g></svg>`;
+$('mascotA').innerHTML=MASCOT;$('mascotB').innerHTML=MASCOT;$('mascotC').innerHTML=MASCOT;
+let doneUntil=0;const setSt=()=>{const r=me.run;$('dial').dataset.st=Date.now()<doneUntil?'done':!r?'idle':r.paused?'paused':'focus'};
+/* ---------- save: one write at a time ---------- */
+let q=Promise.resolve();
+const FIELDS=['reg','nick','ava','color','goal','joined','run','days','log','groups'];
+const rowOf=o=>{const r={id:uid};FIELDS.forEach(k=>r[k]=o[k]??null);return JSON.parse(JSON.stringify(r))};
+const queue=fn=>{pending++;q=q.then(fn).catch(e=>{console.error(e);toast('保存失败，请检查网络后再试。')}).finally(()=>pending--);return q};
+const save=patch=>{Object.assign(me,patch);render();if(!sb||!uid)return q;const body=rowOf(me);
+  return queue(async()=>{const {error}=await sb.from('profiles').upsert(body);if(error)throw error})};
+function applyRow(d){me={reg:!!d.reg,nick:d.nick||'',ava:avk(d.ava),color:col(d.color),goal:+d.goal||120,joined:+d.joined||0,run:d.run||null,days:d.days||{},log:Array.isArray(d.log)?d.log:[],groups:Array.isArray(d.groups)?d.groups:[]};render();loadGroups()}
+async function reloadMe(){const {data}=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();if(data)applyRow(data)}
+async function loadGroups(){if(!sb)return;const need=(me.groups||[]).filter(g=>!groups[g]);if(!need.length)return;
+  const {data}=await sb.from('groups').select('code,name').in('code',need);(data||[]).forEach(g=>groups[g.code]={name:g.name});renderGroups();renderMe()}
+let mt;const fetchMembers=()=>{clearTimeout(mt);mt=setTimeout(async()=>{if(!sb||!uid)return;
+  if(!(me.groups||[]).length){all=[];return renderGroups()}
+  const {data,error}=await sb.from('profiles').select('id,reg,nick,ava,color,goal,days,run,groups').overlaps('groups',me.groups);
+  if(!error){all=data||[];renderGroups()}},300)};
+/* ---------- timer ---------- */
+const elapsed=r=>r?Math.min(CAP,r.acc+(r.paused?0:(Date.now()-r.start)/1000)):0;
+const pruneDays=d=>{const o={};Object.keys(d).sort().slice(-120).forEach(k=>o[k]=d[k]);return o};
+async function finish(){
+  if(finishing||!me.run)return;finishing=true;
+  const run=me.run,secs=Math.floor(run.target?Math.min(elapsed(run),run.target):elapsed(run));
+  try{
+    if(secs<60){toast('不足 1 分钟，这一轮没有记录。');await save({run:null});return}
+    const days={...me.days},k=today();days[k]=(+(days[k])||0)+secs;
+    const item={s:run.begin||run.start,e:Date.now(),secs,n:(run.label||'').trim()||UNNAMED};
+    const patch={run:null,days:pruneDays(days),log:[...(me.log||[]),item].slice(-500)};
+    if(sb&&uid){let ok=false;await queue(async()=>{const {data,error}=await sb.from('profiles').update(JSON.parse(JSON.stringify(patch))).eq('id',uid).eq('run->>start',String(run.start)).select('id');if(error)throw error;ok=!!(data&&data.length)});
+      if(!ok){await reloadMe();return}}
+    Object.assign(me,patch);render();
+    toast('完成「'+item.n+'」，记录了 '+fmtDur(secs)+'，小猪为你骄傲！');doneUntil=Date.now()+8000;
+    if(run.target)ding();
+  }finally{finishing=false}
+}
+function ding(){try{const a=new AudioContext();[0,.25,.5].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=t===.5?1175:880;g.gain.setValueAtTime(.18,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.5);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.5)})}catch(e){}}
+
+$('go').onclick=()=>{const r=me.run,now=Date.now();
+  if(!r)save({run:{begin:now,start:now,acc:0,paused:false,target:S.mode==='cd'?S.mins*60:0,label:$('lab').value.trim().slice(0,30)}});
+  else if(r.paused)save({run:{...r,start:now,paused:false}});
+  else save({run:{...r,acc:elapsed(r),paused:true}})};
+$('stop').onclick=finish;
+$('drop').onclick=()=>{const b=$('drop');if(b.dataset.sure){delete b.dataset.sure;b.textContent='放弃';save({run:null});toast('已放弃这一轮。')}
+  else{b.dataset.sure=1;b.textContent='确定放弃？';setTimeout(()=>{delete b.dataset.sure;b.textContent='放弃'},3000)}};
+$('modeSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b||me.run)return;S.mode=b.dataset.m;remember();render()};
+$('presets').onclick=e=>{const b=e.target.closest('[data-v]');if(!b||me.run)return;S.mins=+b.dataset.v;$('custom').value='';remember();render()};
+$('custom').oninput=e=>{const v=Math.round(+e.target.value);if(v>=1&&v<=240&&!me.run){S.mins=v;remember();render()}};
+let lt;$('lab').oninput=()=>{S.label=$('lab').value;if(me.run){clearTimeout(lt);lt=setTimeout(()=>save({run:{...me.run,label:$('lab').value.trim().slice(0,30)}}),900)}else renderRecent()};
+$('recent').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;$('lab').value=b.dataset.l;$('lab').dispatchEvent(new Event('input'))};
+
+function tick(){
+  const r=me.run,target=r?r.target:(S.mode==='cd'?S.mins*60:0),el=elapsed(r);
+  if(r&&r.target&&el>=r.target&&!finishing)finish();
+  if(r&&!r.target&&el>=CAP&&!finishing)finish();
+  const show=target?target-el:el;$('clock').textContent=fmtClock(show);
+  const frac=!r?(target?1:0):target?1-Math.min(1,el/target):(el%3600)/3600;
+  $('arc').style.strokeDashoffset=String(CIRC*(1-frac));
+  const a=frac*2*Math.PI;$('knob').setAttribute('cx',(120+86*Math.sin(a)).toFixed(2));$('knob').setAttribute('cy',(120-86*Math.cos(a)).toFixed(2));
+  setSt();document.title=r&&!r.paused?fmtClock(show)+' · '+(r.label||'专注中'):'一起专注';
+}
+setInterval(tick,500);
+
+/* ---------- derived ---------- */
+const recentLabels=()=>{const s=[];for(let i=(me.log||[]).length-1;i>=0&&s.length<6;i--){const n=me.log[i].n;if(n&&n!==UNNAMED&&!s.includes(n))s.push(n)}return s};
+const byLabel=keys=>{const set=new Set(keys),m={};(me.log||[]).forEach(x=>{if(set.has(dk(new Date(x.e))))m[x.n]=(m[x.n]||0)+x.secs});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const hbars=rows=>{if(!rows.length)return '<div class="empty">还没有记录</div>';const mx=rows[0][1];
+  return rows.slice(0,6).map(([n,s])=>`<div class="hb"><span>${esc(n)}</span><div class="m"><i style="width:${(s/mx*100).toFixed(1)}%"></i></div><span class="dur">${fmtDur(s)}</span></div>`).join('')};
+const streak=()=>{const d=new Date();let n=0;if(!(+me.days?.[dk(d)]))d.setDate(d.getDate()-1);while(+me.days?.[dk(d)]>0){n++;d.setDate(d.getDate()-1)}return n};
+const myName=()=>me.nick||'我';
+
+/* ---------- render ---------- */
+function render(){
+  $('topAv').outerHTML=avHtml(myName(),me.color,'',me.ava,'topAv');
+  renderFocus();renderGroups();renderRecords();renderMe();tick();
+}
+function renderRecent(){const r=recentLabels();$('recent').innerHTML=r.map(n=>`<button class="chip ${n===$('lab').value.trim()?'on':''}" data-l="${esc(n)}">${esc(n)}</button>`).join('')}
+function renderFocus(){
+  const r=me.run,isCd=r?!!r.target:S.mode==='cd';
+  [...$('modeSeg').children].forEach(b=>{b.classList.toggle('on',(b.dataset.m==='cd')===isCd);b.disabled=!!r});
+  $('presetBox').hidden=!isCd||!!r;
+  document.querySelectorAll('#presets [data-v]').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.mins));
+  $('go').textContent=!r?'开始专注':r.paused?'继续':'暂停';$('stop').hidden=!r;$('drop').hidden=!r;
+  if(r&&document.activeElement!==$('lab'))$('lab').value=r.label||'';
+  $('dLabel').textContent=r?(r.label||UNNAMED):'';
+  $('dState').textContent=!r?(isCd?S.mins+' 分钟番茄钟':'正计时 · 最长 6 小时'):r.paused?'已暂停':(isCd?'专注中 · 剩余':'专注中 · 已过');
+  const h=new Date().getHours(),hi=h<5?'夜深了':h<11?'早上好':h<14?'中午好':h<18?'下午好':'晚上好';
+  $('hello').textContent=r?(r.paused?'先歇一下，':'正在专注，')+myName():hi+'，'+myName();
+  $('helloSub').textContent=r?(r.paused?'准备好了就点「继续」。':'别看手机，这一轮结束会提醒你。'):'给这一轮起个名字，结束后会记进你的记录。';
+  renderRecent();
+  const td=+(me.days?.[today()])||0,goal=(me.goal||120)*60;
+  $('todayK').textContent=fmtDur(td);$('goalBar').style.width=Math.min(100,td/goal*100).toFixed(1)+'%';
+  $('goalTxt').textContent=td>=goal?'今天的目标 '+fmtDur(goal)+' 已完成':'目标 '+fmtDur(goal)+'，还差 '+fmtDur(goal-td);
+  $('todayBy').innerHTML=hbars(byLabel([today()]));
+  const tl=(me.log||[]).filter(x=>dk(new Date(x.e))===today()).reverse();
+  $('todayList').innerHTML=tl.length?tl.slice(0,8).map(x=>`<li><div><div class="t">${esc(x.n)}</div><div class="w num">${hm(x.s)} – ${hm(x.e)}</div></div><span class="dur">${fmtDur(x.secs)}</span></li>`).join(''):'<li style="display:block" class="empty">今天还没开始，第一轮从这里开始</li>';
+}
+
+async function renderGroups(){
+  if(S.renaming)return;
+  const gl=(me.groups||[]).filter(g=>groups[g]);
+  if(S.cur&&!(me.groups||[]).includes(S.cur))S.cur=null;
+  if(!S.cur&&gl.length)S.cur=gl[0];
+  $('gbar').innerHTML=gl.map(g=>`<button class="chip ${g===S.cur?'on':''}" data-g="${esc(g)}">${esc(groups[g].name)}</button>`).join('');
+  if(!S.cur){$('gBody').innerHTML='<div class="card empty" style="margin-top:14px">还没有加入小组。点右上角「新建 / 加入」，建一个小组把邀请码发给朋友。</div>';$('gForm').hidden=false;return}
+  const keys=S.range==='day'?[today()]:weekDays(),now=Date.now();
+  const mem=all.filter(d=>d.reg&&(d.groups||[]).includes(S.cur)&&d.id!==uid);if(uid)mem.push({...me,id:uid});
+  const rows=mem.map(d=>{const live=d.run&&!d.run.paused;let s=sumDays(d.days,keys);if(live)s+=elapsed(d.run);
+    return {id:d.id,s,live,lab:d.run?.label||'',nick:d.nick,color:d.color,ava:d.ava,ok:(+(d.days?.[today()])||0)>=(+(d.goal)||120)*60}}).sort((a,b)=>b.s-a.s);
+  const nm=x=>x.nick||'朋友',top=Math.max(60,...rows.map(x=>x.s));
+  const g=groups[S.cur],tot=rows.reduce((a,x)=>a+x.s,0),liveN=rows.filter(x=>x.live).length;
+  const pod=[rows[1],rows[0],rows[2]].map((x,i)=>x?`<div class="pod p${[2,1,3][i]}">${[2,1,3][i]===1?'<svg class="crown" viewBox="0 0 44 30" aria-hidden="true"><path d="M4 26L2 8l11 8 9-14 9 14 11-8-2 18z" fill="#ffd76e" stroke="#e8a92e" stroke-width="2.5" stroke-linejoin="round"/><circle cx="22" cy="19" r="3" fill="#ff8fab"/></svg>':''}${avHtml(nm(x),x.color,[2,1,3][i]===1?'lg':'md',x.ava)}<span class="n">${esc(nm(x))}</span><div class="blk">${[2,1,3][i]}<small>${fmtDur(x.s)}</small></div></div>`:'<div></div>').join('');
+  $('gBody').innerHTML=`<div class="ghero"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h3>${esc(g.name)}</h3><button class="btn glass sm" id="ren">改名</button></div>
+    <div class="row"><span>邀请码</span><span class="code">${esc(S.cur)}</span><button class="btn glass sm" id="copy">复制邀请</button><span class="sp"></span>
+    <div class="seg"><button data-rg="day" class="${S.range==='day'?'on':''}">今天</button><button data-rg="week" class="${S.range==='week'?'on':''}">本周</button></div></div>
+    <div class="row" style="opacity:.9;font-size:14px"><span>${rows.length} 位成员</span><span>小组${S.range==='day'?'今天':'本周'}共 ${fmtDur(tot)}</span>${liveN?`<span><span class="pulse"></span>${liveN} 人正在专注</span>`:''}</div>
+    <div class="podium">${pod}</div></div>
+    <ol class="rows">${rows.map((x,i)=>`<li class="${x.id===uid?'me':''}"><span class="rk">${i+1}</span>${avHtml(nm(x),x.color,'',x.ava)}<div class="nm"><b>${esc(nm(x))}${x.id===uid?'<span class="tag" style="background:var(--lav)">我</span>':''}${x.live?`<span class="tag live"><span class="pulse"></span>${esc(x.lab||'专注中')}</span>`:''}${x.ok?'<span class="tag ok">已达标</span>':''}</b><div class="meter"><i style="width:${(x.s/top*100).toFixed(1)}%"></i></div></div><span class="dur">${fmtDur(x.s)}</span></li>`).join('')}</ol>`;
+}
+$('gbar').onclick=e=>{const b=e.target.closest('[data-g]');if(b){S.cur=b.dataset.g;S.renaming=false;remember();renderGroups()}};
+$('gBody').addEventListener('submit',async e=>{if(e.target.id!=='fRen')return;e.preventDefault();
+  const name=$('renIn').value.trim().slice(0,24),code=S.cur;if(!name||!sb)return;
+  try{const {data,error}=await sb.from('groups').update({name}).eq('code',code).select('code');if(error||!data?.length)throw error||new Error('denied');groups[code]={...groups[code],name};S.renaming=false;renderGroups();renderMe();toast('组名改成「'+name+'」了')}
+  catch(err){toast('改名失败，请稍后再试')}});
+$('gBody').onclick=async e=>{
+  if(e.target.id==='ren'){const h=e.target.parentElement;S.renaming=true;
+    h.innerHTML=`<form class="join" id="fRen" style="width:min(460px,100%)"><input class="in" id="renIn" maxlength="24" aria-label="新组名"><button class="btn sm">保存</button><button type="button" class="btn ghost sm" id="renX">取消</button></form>`;
+    h.querySelector('.join').style.gridTemplateColumns='minmax(0,1fr) auto auto';$('renIn').value=groups[S.cur]?.name||'';$('renIn').focus();$('renIn').select();return}
+  if(e.target.id==='renX'){S.renaming=false;renderGroups();return}
+  const r=e.target.closest('[data-rg]');if(r){S.range=r.dataset.rg;remember();renderGroups();return}
+  if(e.target.id==='copy'){try{await navigator.clipboard.writeText('来「一起专注」和我比专注时间！打开链接后在「小组」里输入邀请码：'+S.cur);toast('邀请已复制，发给朋友吧')}catch(err){toast('复制失败，邀请码是 '+S.cur)}}};
+$('openNew').onclick=()=>{$('gForm').hidden=!$('gForm').hidden;if(!$('gForm').hidden)$('gName').focus()};
+
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+async function joinCode(code){code=code.trim().toUpperCase();if(!code)return false;
+  const {data,error}=await sb.rpc('find_group',{c:code});if(error)throw error;const g=data&&data[0];
+  if(!g){toast('没找到邀请码 '+code+' 的小组');return false}
+  groups[code]={name:g.name};S.cur=code;remember();await save({groups:[...new Set([...(me.groups||[]),code])]});fetchMembers();toast('已加入「'+g.name+'」');return true}
+$('fNew').onsubmit=async e=>{e.preventDefault();if(!sb||!uid)return toast('还没连上，请稍候');
+  const name=$('gName').value.trim();if(!name)return;let code='';for(let i=0;i<6;i++)code+=AL[Math.floor(Math.random()*AL.length)];
+  try{const {error}=await sb.from('groups').insert({code,name,created_by:uid});if(error)throw error;groups[code]={name};S.cur=code;remember();$('gName').value='';$('gForm').hidden=true;
+    await save({groups:[...new Set([...(me.groups||[]),code])]});fetchMembers();toast('小组建好了，邀请码 '+code)}catch(err){toast('新建失败，请稍后再试')}};
+$('fJoin').onsubmit=async e=>{e.preventDefault();if(!sb||!uid)return toast('还没连上，请稍候');
+  try{if(await joinCode($('gJoin').value)){$('gJoin').value='';$('gForm').hidden=true}}catch(err){toast('加入失败，请稍后再试')}};
+
+function renderRecords(){
+  const days=me.days||{},wk=weekDays(),ws=sumDays(days,wk),log=me.log||[];
+  const passed=wk.filter(k=>k<=today()).length;
+  $('rWeek').textContent=fmtDur(ws);$('rWeekSub').textContent='日均 '+fmtDur(ws/passed);
+  $('rStreak').innerHTML=streak()+'<small>天</small>';
+  const best=Object.entries(days).sort((a,b)=>b[1]-a[1])[0];$('rBest').textContent=best?'最好的一天 '+best[0].slice(5).replace('-','月')+'日 · '+fmtDur(best[1]):'';
+  const tot=Object.values(days).reduce((a,b)=>a+(+b||0),0);$('rTotal').textContent=fmtDur(tot);$('rCount').textContent='共 '+log.length+' 轮专注';
+  const d=new Date(),wd=(d.getDay()+6)%7,start=new Date(d.getFullYear(),d.getMonth(),d.getDate()-wd-77),cells=[];
+  for(let i=0;i<84;i++){const x=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=dk(x),m=(+(days[k])||0)/60;
+    cells.push(`<i class="${k>today()?'fut':m<=0?'':m<30?'l1':m<60?'l2':m<180?'l3':'l4'}" title="${k} ${Math.round(m)} 分"></i>`)}
+  $('heat').innerHTML=cells.join('');
+  $('weekBy').innerHTML=hbars(byLabel(wk));
+  const groupsByDay={};log.slice().reverse().forEach((x,i)=>{const k=dk(new Date(x.e));(groupsByDay[k]=groupsByDay[k]||[]).push([log.length-1-i,x])});
+  const ks=Object.keys(groupsByDay).slice(0,30);
+  $('hist').innerHTML=ks.length?ks.map(k=>`<div class="day"><h4><span>${k===today()?'今天':k.slice(5).replace('-','月')+'日'}</span><span class="num">${fmtDur(days[k]||0)}</span></h4><ul class="list">${groupsByDay[k].map(([i,x])=>`<li data-i="${i}"><div><div class="t">${esc(x.n)}</div><div class="w num">${hm(x.s)} – ${hm(x.e)} · ${fmtDur(x.secs)}</div></div><div class="act"><button class="ib" data-a="ren">改名</button><button class="ib" data-a="del">删除</button></div></li>`).join('')}</ul></div>`).join(''):'<div class="empty">完成第一轮专注后，记录会出现在这里</div>';
+}
+$('hist').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('[data-i]'),i=+li.dataset.i,x=me.log[i];if(!x)return;
+  if(b.dataset.a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='确认？';return}
+    const days={...me.days},k=dk(new Date(x.e));days[k]=Math.max(0,(+(days[k])||0)-x.secs);
+    save({days,log:me.log.filter((_,j)=>j!==i)});toast('已删除这条记录')}
+  else{li.innerHTML=`<form class="join" style="grid-column:1/-1"><input class="in" maxlength="30" value="${esc(x.n)}" aria-label="新名字"><button class="btn sm">保存</button></form>`;
+    const f=li.querySelector('form'),inp=f.querySelector('input');inp.focus();inp.select();
+    f.onsubmit=ev=>{ev.preventDefault();const log=me.log.slice();log[i]={...x,n:inp.value.trim().slice(0,30)||UNNAMED};save({log})}}};
+
+let pColor=null,pGoal=null,pAva=null;
+function renderMe(){
+  $('meAv').outerHTML=avHtml(myName(),pColor||me.color,'lg',pAva||me.ava,'meAv');
+  $('pAva').innerHTML=pickHtml(myName(),pColor||me.color,pAva||me.ava);
+  $('meName').textContent=myName();
+  $('meSince').textContent=me.joined?'注册于 '+new Date(me.joined).toLocaleDateString('zh-CN')+' · 每日目标 '+fmtDur((me.goal||120)*60):'';
+  if(document.activeElement!==$('pNick'))$('pNick').value=me.nick||'';
+  const c=pColor||me.color,g=pGoal||me.goal||120;
+  $('pSw').innerHTML=COLORS.map(x=>`<button type="button" style="--c:${x}" class="${x===c?'on':''}" data-c="${x}" aria-label="颜色"></button>`).join('');
+  $('pGoal').innerHTML=GOALS.map(x=>`<button type="button" class="chip ${x===g?'on':''}" data-g="${x}">${x/60} 小时</button>`).join('');
+  const gl=(me.groups||[]);
+  $('myGroups').innerHTML=gl.length?gl.map(x=>`<li><div><div class="t">${esc(groups[x]?.name||x)}</div><div class="w num">邀请码 ${esc(x)}</div></div><button class="ib" data-leave="${esc(x)}">退出</button></li>`).join(''):'<li style="display:block" class="empty">还没有小组</li>';
+}
+$('pAva').onclick=e=>{const b=e.target.closest('[data-a]');if(b){pAva=b.dataset.a;renderMe()}};
+$('pSw').onclick=e=>{const b=e.target.closest('[data-c]');if(b){pColor=b.dataset.c;renderMe()}};
+$('pGoal').onclick=e=>{const b=e.target.closest('[data-g]');if(b){pGoal=+b.dataset.g;renderMe()}};
+$('fProf').onsubmit=e=>{e.preventDefault();const n=$('pNick').value.trim().slice(0,16);if(!n)return;save({nick:n,ava:pAva||me.ava,color:pColor||me.color,goal:pGoal||me.goal});pColor=pGoal=pAva=null;toast('资料已保存')};
+$('myGroups').onclick=e=>{const b=e.target.closest('[data-leave]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='确认退出';return}
+  const g=b.dataset.leave;if(S.cur===g)S.cur=null;remember();save({groups:(me.groups||[]).filter(x=>x!==g)});fetchMembers();toast('已退出小组')};
+
+/* ---------- registration ---------- */
+const pickHtml=(n,c,cur)=>AKEYS.map(k=>`<button type="button" class="pick ${k===avk(cur)?'on':''}" data-a="${k}" aria-label="${AVA[k].n}">${avHtml(n,c,'md',k)}<span>${AVA[k].n}</span></button>`).join('');
+let ra='pig',rs=0,rc=COLORS[Math.floor(Math.random()*COLORS.length)],rg=120;
+function regDraw(){
+  document.querySelectorAll('.step').forEach(s=>s.classList.toggle('on',+s.dataset.s===rs));
+  document.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i<=rs));
+  $('rBack').hidden=rs===0;$('rNext').textContent=rs===2?'开始使用':'下一步';
+  $('rAv').outerHTML=avHtml($('rNick').value||'?',rc,'lg',ra,'rAv');
+  $('rAva').innerHTML=pickHtml($('rNick').value||'?',rc,ra);
+  $('rSw').innerHTML=COLORS.map(x=>`<button type="button" style="--c:${x}" class="${x===rc?'on':''}" data-c="${x}" aria-label="颜色"></button>`).join('');
+  $('rGoal').innerHTML=GOALS.map(x=>`<button type="button" class="chip ${x===rg?'on':''}" data-g="${x}">${x/60} 小时</button>`).join('');
+}
+$('rAva').onclick=e=>{const b=e.target.closest('[data-a]');if(b){ra=b.dataset.a;regDraw()}};
+$('rSw').onclick=e=>{const b=e.target.closest('[data-c]');if(b){rc=b.dataset.c;regDraw()}};
+$('rGoal').onclick=e=>{const b=e.target.closest('[data-g]');if(b){rg=+b.dataset.g;regDraw()}};
+$('rBack').onclick=()=>{rs=Math.max(0,rs-1);$('regErr').textContent='';regDraw()};
+$('fReg').onsubmit=async e=>{e.preventDefault();$('regErr').textContent='';
+  const n=$('rNick').value.trim();
+  if(rs===0){if(Array.from(n).length<2)return $('regErr').textContent='昵称至少 2 个字';rs=1;return regDraw()}
+  if(rs===1){rs=2;return regDraw()}
+  $('rNext').disabled=true;
+  try{await save({reg:true,nick:n.slice(0,16),ava:ra,color:rc,goal:rg,joined:Date.now()});
+    const code=$('rCode').value.trim();if(code)await joinCode(code).catch(()=>{});
+    $('ov').hidden=true;toast('设置好了，欢迎你，'+n);location.hash=code?'#groups':'#focus'}
+  catch(err){$('regErr').textContent='注册失败，请稍后再试'}finally{$('rNext').disabled=false}};
+
+/* ---------- routing ---------- */
+const ROUTES=['focus','groups','records','me'];
+function route(){const r=ROUTES.includes(location.hash.slice(1))?location.hash.slice(1):'focus';
+  ROUTES.forEach(x=>$('p-'+x).classList.toggle('on',x===r));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));window.scrollTo(0,0)}
+addEventListener('hashchange',route);$('meBtn').onclick=()=>location.hash='#me';
+
+/* ---------- account ---------- */
+let amode='in';
+$('aTab').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;amode=b.dataset.m;
+  [...$('aTab').children].forEach(x=>x.classList.toggle('on',x===b));$('aGo').textContent=amode==='in'?'登录':'注册账号';
+  $('aPw').autocomplete=amode==='in'?'current-password':'new-password';$('aErr').textContent='';$('aErr').classList.remove('okmsg')};
+const tr=m=>/Invalid login/i.test(m)?'邮箱或密码不对':/already registered|already exists/i.test(m)?'这个邮箱已经注册过了，请直接登录':/not confirmed/i.test(m)?'邮箱还没确认：请先去邮箱点确认链接':/rate limit|too many/i.test(m)?'操作太频繁了，请过一会儿再试':/email/i.test(m)&&/invalid/i.test(m)?'邮箱格式不对':/password/i.test(m)?'密码至少 6 位':'出错了：'+m;
+$('fAuth').onsubmit=async e=>{e.preventDefault();const em=$('aEmail').value.trim(),pw=$('aPw').value,er=$('aErr');er.classList.remove('okmsg');er.textContent='';
+  if(!sb)return er.textContent='网站还没配置好（config.js），请联系建站的人。';
+  if(pw.length<6)return er.textContent='密码至少 6 位';
+  $('aGo').disabled=true;
+  try{const r=amode==='in'?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw});
+    if(r.error)return er.textContent=tr(r.error.message||'');
+    if(!r.data.session){er.classList.add('okmsg');er.textContent='注册成功！请去邮箱点确认链接，然后回来登录。';return}
+    await boot(r.data.session.user)}
+  catch(err){er.textContent='连不上服务器，请检查网络'}finally{$('aGo').disabled=false}};
+$('logout').onclick=async()=>{try{await sb?.auth.signOut()}catch(e){}location.hash='';location.reload()};
+
+async function boot(u){
+  uid=u.id;email=u.email||'';$('auth').hidden=true;$('meEmail').textContent=email?'登录邮箱：'+email:'';
+  const {data,error}=await sb.from('profiles').select('*').eq('id',uid).maybeSingle();
+  if(error){$('sync').textContent='连不上服务器';toast('连不上服务器：'+error.message);return}
+  if(data)applyRow(data);
+  $('sync').textContent='已同步';
+  if(!me.reg){if(!$('rNick').value)$('rNick').value=email.split('@')[0].slice(0,16);regDraw();$('ov').hidden=false}
+  render();fetchMembers();
+  sb.channel('live')
+    .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},p=>{const n=p.new;
+      if(n&&n.id===uid){if(!pending&&n.reg)applyRow(n)}else fetchMembers()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'groups'},p=>{const n=p.new;if(n&&groups[n.code]){groups[n.code]={name:n.name};renderGroups();renderMe()}})
+    .subscribe();
+  addEventListener('focus',()=>{reloadMe();fetchMembers()});
+}
+
+/* ---------- connect ---------- */
+route();render();regDraw();
+(async()=>{
+  const C=window.FOCUS_CONFIG||{};
+  if(!window.supabase||!C.url||/YOUR|你的/.test(C.url+C.key)){$('sync').textContent='未配置';$('auth').hidden=false;$('aErr').textContent='网站还没配置好：请在 config.js 里填上 Supabase 的网址和密钥。';return}
+  sb=supabase.createClient(C.url,C.key);
+  try{const {data}=await sb.auth.getSession();
+    if(data.session)await boot(data.session.user);else{$('sync').textContent='未登录';$('auth').hidden=false}}
+  catch(e){$('sync').textContent='连不上服务器';$('auth').hidden=false;$('aErr').textContent='连不上服务器，请检查网络后刷新。'}
+})();
+setInterval(fetchMembers,60000);
+setInterval(()=>{if(location.hash==='#groups')renderGroups()},15000);
+}
+</script>
+</body>
+</html>
